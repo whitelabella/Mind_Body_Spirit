@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Daily Cockpit" />
+<meta name="theme-color" content="#0d1117" />
+<title>Daily Cockpit — Health, Fitness & Creative Routine</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --card-2: #1c222d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent-soft: rgba(88, 166, 255, 0.14);
+    --green: #3fb950;
+    --green-soft: rgba(63, 185, 80, 0.15);
+    --amber: #d29922;
+    --amber-soft: rgba(210, 153, 34, 0.15);
+    --purple: #bc8cff;
+    --purple-soft: rgba(188, 140, 255, 0.15);
+    --danger: #f85149;
+    --radius: 14px;
+    --nav-h: 66px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+
+  body {
+    padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));
+  }
+
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(13, 17, 23, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px 12px;
+  }
+
+  .header-row {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .app-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  .app-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 2px 0 0;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 16px;
+  }
+
+  .tab-panel {
+    display: none;
+  }
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* Controls & Segmented toggles */
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .segmented.three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .segmented button {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .segmented button.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Progress Bar */
+  .progress-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  .progress-bar-bg {
+    height: 8px;
+    background: #21262d;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  /* Collapsible Guardrails */
+  .accordion {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .accordion-header {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .accordion-body {
+    display: none;
+    padding: 0 14px 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+    border-top: 1px solid rgba(48, 54, 61, 0.5);
+  }
+  .accordion.open .accordion-body {
+    display: block;
+    padding-top: 10px;
+  }
+  .accordion-body ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .accordion-body li {
+    margin-bottom: 5px;
+  }
+
+  /* Section Headers */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 16px 0 8px 2px;
+  }
+
+  /* Checklist Items */
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .task-item.done {
+    background: rgba(22, 27, 34, 0.55);
+    border-color: rgba(63, 185, 80, 0.35);
+  }
+  .task-item.done .task-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .checkbox {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 2px solid var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    transition: all 0.15s ease;
+  }
+  .task-item.done .checkbox {
+    background: var(--green);
+    border-color: var(--green);
+    color: #0d1117;
+  }
+  .checkbox svg {
+    width: 14px;
+    height: 14px;
+    display: none;
+  }
+  .task-item.done .checkbox svg {
+    display: block;
+  }
+  .task-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .task-time {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .task-text {
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  /* Workout & Stretch Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .opt-box {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .opt-box:last-child {
+    margin-bottom: 0;
+  }
+  .opt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .badge-a { background: var(--accent-soft); color: var(--accent); }
+  .badge-b { background: var(--amber-soft); color: var(--amber); }
+  .badge-c { background: var(--purple-soft); color: var(--purple); }
+  .badge-eq { background: rgba(139, 148, 158, 0.16); color: var(--muted); font-weight: 600; }
+
+  .opt-text {
+    font-size: 13px;
+    color: var(--text);
+    margin: 0 0 8px;
+  }
+  .btn-guide {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-guide:active {
+    background: var(--accent-soft);
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Form Elements (Log Tab) */
+  .field {
+    margin-bottom: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .log-entry {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .log-entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .log-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .log-notes {
+    font-size: 13px;
+    color: var(--text);
+    margin-top: 6px;
+  }
+  .btn-del {
+    background: transparent;
+    border: none;
+    color: var(--danger);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgba(13, 17, 23, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+  .nav-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    height: 100%;
+    cursor: pointer;
+  }
+  .nav-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+  .nav-btn.active {
+    color: var(--accent);
+  }
+
+  /* Guide Drawer / Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.68);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-sheet {
+    width: 100%;
+    max-width: 640px;
+    max-height: 82vh;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px 18px 0 0;
+    padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  .modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .modal-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .modal-close {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 999px;
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .modal-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 700;
+    margin: 14px 0 6px;
+  }
+  .modal-text {
+    font-size: 13.5px;
+    color: var(--text);
+    margin: 0 0 8px;
+  }
+  .yt-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .yt-link:active {
+    background: var(--accent-soft);
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-row">
+    <div>
+      <h1 class="app-title">Daily Cockpit</h1>
+      <p class="app-subtitle" id="headerDate">Loading…</p>
+    </div>
+    <button class="btn-secondary" id="resetChecksBtn" title="Reset today's checkboxes">Reset Day</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- TAB 1: TODAY -->
+  <section id="tab-today" class="tab-panel active">
+    <div class="segmented" role="tablist">
+      <button id="btnWeekday" class="active" onclick="setDayType('weekday')">Weekdays (Mon–Fri)</button>
+      <button id="btnWeekend" onclick="setDayType('weekend')">Weekends (Sat–Sun)</button>
+    </div>
+
+    <div class="segmented three" aria-label="Default Mode">
+      <button id="modeA" class="active" onclick="setMode('A')">Mode A</button>
+      <button id="modeB" onclick="setMode('B')">Mode B</button>
+      <button id="modeC" onclick="setMode('C')">Mode C</button>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-top">
+        <span style="font-weight:600;">Daily Progress</span>
+        <span id="progressText" style="color:var(--muted);">0 / 0 done</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="accordion" id="guardrailsAcc">
+      <button class="accordion-header" onclick="toggleGuardrails()">
+        <span>Guardrails &amp; 6-Year Comeback Cues</span>
+        <span id="guardrailsChevron">▾</span>
+      </button>
+      <div class="accordion-body">
+        <ul>
+          <li><strong>Equipment:</strong> Bowflex SelectTech 552s (5–52.5 lb), bench, Peloton. Avoid dropping/slamming 552s.</li>
+          <li><strong>Ankle &amp; Flat-Feet Check:</strong> Keep arches active and ankles from pronating inward on hinges, lunges, and standing folds.</li>
+          <li><strong>Sciatica Safety:</strong> Prioritize thorough warm-up (Cat-Cow, Pigeon, 90/90, V-stretch). Stay seated on Peloton if lower back flares.</li>
+          <li><strong>Phase 1 Pacing (Weeks 1–4):</strong> Focus on slow tempo, clean form, and joint tolerance rather than chasing old PRs (155 bench / 180–200 squat).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="checklistContainer"></div>
+  </section>
+
+  <!-- TAB 2: WORKOUTS -->
+  <section id="tab-workouts" class="tab-panel">
+    <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">
+      Pick <strong>Option A, B, or C</strong> for the day based on energy and joints. Tap <strong>Guide &amp; Video</strong> for setup cues and YouTube tutorials.
+    </p>
+    <div id="workoutsContainer"></div>
+  </section>
+
+  <!-- TAB 3: STRETCH -->
+  <section id="tab-stretch" class="tab-panel">
+    <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">
+      7-zone full-body stretch menu. Includes your sciatica sequence, stubborn calf/fascia wall runner's lunges, and top-of-foot stretches.
+    </p>
+    <div id="stretchContainer"></div>
+  </section>
+
+  <!-- TAB 4: LOG -->
+  <section id="tab-log" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">30-Second Micro-Log</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="logDate">Date</label>
+          <input type="date" id="logDate" />
+        </div>
+        <div class="field">
+          <label for="logWorkout">Workout Pick</label>
+          <select id="logWorkout">
+            <option value="Option A">Option A</option>
+            <option value="Option B">Option B</option>
+            <option value="Option C">Option C</option>
+            <option value="Swap / Walk">Swap / Walk</option>
+            <option value="Rest Day">Rest Day</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="logStretches">Stretches Hit (#1–#4)</label>
+          <select id="logStretches">
+            <option value="4 / 4">4 / 4</option>
+            <option value="3 / 4">3 / 4</option>
+            <option value="2 / 4">2 / 4</option>
+            <option value="1 / 4">1 / 4</option>
+            <option value="0 / 4">0 / 4</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="logEnergy">Energy (1–5)</label>
+          <select id="logEnergy">
+            <option value="5">5 - High</option>
+            <option value="4">4 - Good</option>
+            <option value="3" selected>3 - Solid</option>
+            <option value="2">2 - Low</option>
+            <option value="1">1 - Drained</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="logSciatica">Sciatica Pain (0–5)</label>
+          <select id="logSciatica">
+            <option value="0" selected>0 - None</option>
+            <option value="1">1 - Mild</option>
+            <option value="2">2 - Noticeable</option>
+            <option value="3">3 - Moderate</option>
+            <option value="4">4 - High</option>
+            <option value="5">5 - Flare-up</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="logCalf">Calf / Foot Tightness (0–5)</label>
+          <select id="logCalf">
+            <option value="0">0 - Loose</option>
+            <option value="1">1 - Mild</option>
+            <option value="2" selected>2 - Moderate</option>
+            <option value="3">3 - Tight</option>
+            <option value="4">4 - Very Tight</option>
+            <option value="5">5 - Locked</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="logNotes">Notes (Sleep, Protein, Ankle/Form Cues)</label>
+        <textarea id="logNotes" rows="2" placeholder="e.g., 552 incline press felt smooth; calves responded well to slow wall lunge pauses."></textarea>
+      </div>
+      <button class="btn-primary" onclick="saveLogEntry()">Save Daily Entry</button>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 2px 8px;">
+      <span class="section-label" style="margin:0;">Saved History</span>
+      <button class="btn-secondary" onclick="exportLogs()">Copy Export</button>
+    </div>
+    <div id="logHistory"></div>
+  </section>
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    <span>Today</span>
+  </button>
+  <button class="nav-btn" data-tab="workouts" onclick="switchTab('workouts')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M3 10v4"/><path d="M21 10v4"/><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/></svg>
+    <span>Workouts</span>
+  </button>
+  <button class="nav-btn" data-tab="stretch" onclick="switchTab('stretch')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v7l-4 5"/><path d="M12 14l4 5"/><path d="M6 11l6-2 6 2"/></svg>
+    <span>Stretch</span>
+  </button>
+  <button class="nav-btn" data-tab="log" onclick="switchTab('log')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span>Log</span>
+  </button>
+</nav>
+
+<!-- GUIDE & VIDEO MODAL -->
+<div class="modal-backdrop" id="guideModal" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-sheet">
+    <div class="modal-top">
+      <h3 class="modal-title" id="modalTitle">Guide</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const SCHEDULES = {
+  weekday: [
+    { group: "Morning (Before 9:00 AM)", id: "w_m1", time: "7:30–7:40 AM", text: "Stretch #1 (Full-Body Dynamic + Weighted)" },
+    { group: "Morning (Before 9:00 AM)", id: "w_m2", time: "7:40–8:05 AM", text: "Daily Workout / Cardio (See Workouts tab — Mode {MODE})" },
+    { group: "Morning (Before 9:00 AM)", id: "w_m3", time: "8:05–8:20 AM", text: "Vocal & Drum Warm-Ups" },
+    { group: "Morning (Before 9:00 AM)", id: "w_m4", time: "8:20–8:30 AM", text: "Shower & Dress (Mobile coffee order)" },
+    { group: "Morning (Before 9:00 AM)", id: "w_m5", time: "8:30–9:00 AM", text: "Coffee Run, Journal & 3-Min Meditation" },
+    { group: "Day (9:00 AM – 6:00 PM)", id: "w_d1", time: "9:00 AM–1:00 PM", text: "Full-Time Job (Fasted + Water/Electrolytes)" },
+    { group: "Day (9:00 AM – 6:00 PM)", id: "w_d2", time: "1:00–2:00 PM", text: "Stretch #2 (5m) + Meal 1 (~750 kcal) + 15m Walk" },
+    { group: "Day (9:00 AM – 6:00 PM)", id: "w_d3", time: "2:00–5:00 PM", text: "Full-Time Job" },
+    { group: "Day (9:00 AM – 6:00 PM)", id: "w_d4", time: "5:00–6:00 PM", text: "Stretch #3 (5m) + Meal 2 (~800 kcal) + Decompress" },
+    { group: "Night (6:00 PM – 7:30 AM)", id: "w_n1", time: "6:00–7:00 PM", text: "Side Business Block" },
+    { group: "Night (6:00 PM – 7:30 AM)", id: "w_n2", time: "7:00–9:30 PM", text: "Music, Art & Content Creation" },
+    { group: "Night (6:00 PM – 7:30 AM)", id: "w_n3", time: "9:30–10:15 PM", text: "Wind-Down + Meal 3 (~500 kcal protein snack)" },
+    { group: "Night (6:00 PM – 7:30 AM)", id: "w_n4", time: "10:15–10:25 PM", text: "Stretch #4 (10m Bedtime Static Flow)" },
+    { group: "Night (6:00 PM – 7:30 AM)", id: "w_n5", time: "10:30 PM–7:30 AM", text: "Sleep (9 hrs)" }
+  ],
+  weekend: [
+    { group: "Morning (Before 9:00 AM)", id: "e_m1", time: "7:30–7:40 AM", text: "Sleep In" },
+    { group: "Morning (Before 9:00 AM)", id: "e_m2", time: "7:40–9:00 AM", text: "Sat: 8:00 Stretch #1 + 8:15 Long Cardio (Mode {MODE}) | Sun: Stretch #1 + Coffee & Journal" },
+    { group: "Morning (Before 9:00 AM)", id: "e_m3", time: "9:00–10:00 AM", text: "Sat: Vocal/Drum Practice, Shower, Coffee & Journal | Sun: Optional 30-Min Outdoor Walk" },
+    { group: "Day (9:00 AM – 6:00 PM)", id: "e_d1", time: "9:00 AM–1:00 PM", text: "Sat: Side Business / Creative Work | Sun: Weekly Batch Meal Prep" },
+    { group: "Day (9:00 AM – 6:00 PM)", id: "e_d2", time: "1:00–2:00 PM", text: "Stretch #2 (5m) + Meal 1" },
+    { group: "Day (9:00 AM – 6:00 PM)", id: "e_d3", time: "2:00–5:00 PM", text: "Sat: Music / Art / Content | Sun: Creative Recharge / Rest" },
+    { group: "Day (9:00 AM – 6:00 PM)", id: "e_d4", time: "5:00–6:00 PM", text: "Stretch #3 (5m) + Meal 2 + Decompress" },
+    { group: "Night (6:00 PM – 7:30 AM)", id: "e_n1", time: "6:00–7:00 PM", text: "Sat: Side Business / Social | Sun: Side Business Prep for Week" },
+    { group: "Night (6:00 PM – 7:30 AM)", id: "e_n2", time: "7:00–9:30 PM", text: "Sat: Music, Art & Content Creation | Sun: Light Creative / Rest" },
+    { group: "Night (6:00 PM – 7:30 AM)", id: "e_n3", time: "9:30–10:15 PM", text: "Wind-Down + Meal 3" },
+    { group: "Night (6:00 PM – 7:30 AM)", id: "e_n4", time: "10:15–10:25 PM", text: "Stretch #4 (10m Bedtime Static Flow)" },
+    { group: "Night (6:00 PM – 7:30 AM)", id: "e_n5", time: "10:30 PM–7:30 AM", text: "Sleep" }
+  ]
+};
+
+const WORKOUTS = [
+  {
+    day: "Monday (Push)",
+    A: { eq: "552 + Bench", text: "Dumbbell Aesthetics: 3x Incline DB Press (10) + DB Lateral Raises (15); 3x Seated DB Overhead Press (10) + Overhead DB Tricep Ext (12)", cues: "Set bench to 30–45° incline. Keep wrists stacked and gently tuck elbows ~45° to protect shoulders. With Bowflex 552s, pause 1 sec at bottom and never drop weights.", yt: ["incline dumbbell press form", "seated dumbbell overhead press form"] },
+    B: { eq: "552 + Bodyweight", text: "Boxer Punching Power: 3x Floor DB Press (10) + Push-Ups to near-failure; 3x Arnold Press (10) + Close-Grip DB Press (12)", cues: "Floor press limits range slightly to spare shoulders while building lockout snap. On push-ups, keep ribs tucked and core braced.", yt: ["dumbbell floor press form", "arnold press dumbbell form"] },
+    C: { eq: "552 + Bench", text: "Calisthenics & Light Pump: 3x Incline Push-Ups (15) + Lateral Raise Drop-Set (12+12); 3x Bench Dips (12–15) + Front-to-Side DB Raises (10)", cues: "Keep shoulders depressed on bench dips (no shrugging). Use light Bowflex settings (10–20 lb) for strict lateral raises.", yt: ["incline push up form", "lateral raise drop set dumbbell"] }
+  },
+  {
+    day: "Tuesday (Legs & Agility)",
+    A: { eq: "552 + Bench", text: "Spine-Safe Strength: 3x Bulgarian Split Squats (8–10/leg) + Single-Leg DB Calf Raises (15/leg); 3x Heels-Elevated Goblet Squats (12) + Dead Bugs (10/side)", cues: "Monitor ankle pronation—keep big toe, pinky toe, and heel grounded (tripod foot). Pause 2 full seconds at the bottom of calf raises for fascia adaptation.", yt: ["bulgarian split squat form dumbbell", "heels elevated goblet squat form"] },
+    B: { eq: "552 + Bodyweight", text: "Dancer/Boxer Agility: 3x Reverse DB Lunges (10/leg) + Bent-Knee Seated DB Calf Raises (15); 3x Single-Leg Glute Bridges (12/leg) + 60s Shadowboxing Footwork", cues: "Bent-knee seated calf raises target the tight soleus directly. Rest Bowflex 552s on a folded towel across thighs.", yt: ["reverse dumbbell lunge form", "seated dumbbell calf raise soleus"] },
+    C: { eq: "552 + Bench", text: "Low-Impact Joint Day: 3x Step-Ups onto Bench (10/leg) + Standing Two-Leg Calf Raises (20); 3x Bodyweight Wall Sit (45s) + Bird-Dogs (8/side)", cues: "Drive through the whole front foot on step-ups without letting the knee cave inward. Keep spine neutral on Bird-Dogs.", yt: ["dumbbell step up form", "bird dog exercise sciatica safe"] }
+  },
+  {
+    day: "Wednesday (Aerobic Cardio)",
+    A: { eq: "Peloton", text: "Peloton Power Zone: 25-min Power Zone Endurance Ride (Zone 2–3, 80–90 RPM, seated)", cues: "Stay seated to keep lower back & sciatica calm. Focus on even pedal strokes and relaxed shoulders.", yt: ["peloton power zone endurance tips", "proper bike fit knee ankle alignment"] },
+    B: { eq: "Peloton", text: "Peloton Low-Impact: 25-min Low-Impact Ride (focus on smooth pedal circles & level heels)", cues: "Avoid mashing heavy resistance out of the saddle. Keep cadence smooth and heel level through the bottom of the stroke.", yt: ["peloton low impact ride form", "cycling pedal stroke technique"] },
+    C: { eq: "Peloton + Shadowbox", text: "Boxer Roadwork Sim: 15-min Peloton Ride + 10-min continuous light shadowboxing & footwork", cues: "Stay light on the balls of your feet during shadowboxing—no stiff heel-slamming. Shake out calves between rounds.", yt: ["beginner boxing footwork drills at home", "shadowboxing workout 10 minutes"] }
+  },
+  {
+    day: "Thursday (Pull & Posture)",
+    A: { eq: "552 + Bench", text: "V-Taper & Posture: 3x Chest-Supported Incline DB Rows (12) + Incline Rear Delt Flyes (15); 3x Single-Arm DB Rows (10/arm) + Incline DB Curls (12)", cues: "Chest-supported rows remove lower-back shear for sciatica safety. Pull elbows toward hips, pause at top.", yt: ["chest supported incline dumbbell row", "incline rear delt fly form"] },
+    B: { eq: "552", text: "Boxer Back & Grip: 3x Bent-Over Two-Arm DB Rows (10) + DB Hammer Curls (12); 3x DB Pullovers (12) + DB Farmer's Carry march (45s)", cues: "Brace abs hard on bent-over rows; switch to chest-supported if sciatica feels sensitive. Keep ribs down on DB pullovers.", yt: ["dumbbell pullover form bench", "farmer carry march dumbbell"] },
+    C: { eq: "552 + Bench", text: "Upper Back Decompression: 3x Incline Prone Y-T-W Raises (10) + Alternating DB Curls (12/arm); 3x Band/Towel Pull-Aparts (20) + Wrist Curls (15)", cues: "Use very light weight or bodyweight on Y-T-W raises to wake up lower traps and decompress hunched desk posture.", yt: ["incline prone ytw raises", "towel pull aparts posture"] }
+  },
+  {
+    day: "Friday (HIIT & Boxer Core)",
+    A: { eq: "Peloton", text: "Peloton Tabata: 20-min Tabata Ride (20s sprint / 10s rest) + 5-min Dead Bugs & Planks", cues: "Keep sprints seated if lower back is tight. Press lower back flat into the floor during Dead Bugs.", yt: ["dead bug exercise proper form", "forearm plank form cue"] },
+    B: { eq: "Peloton + Shadowbox", text: "Boxer Rounds: 5 rounds × 3m work / 1m rest (alternate Peloton sprint round + shadowboxing round)", cues: "Exhale sharply on punches. Keep knees soft and arches engaged when pivoting.", yt: ["boxing shadowboxing rounds 3 minutes", "boxing pivot footwork"] },
+    C: { eq: "Peloton", text: "HIIT & Hills: 25-min Peloton HIIT & Hills Ride (moderate resistance, stay seated for sciatica)", cues: "Treat climbs as controlled seated strength intervals. Recover breathing completely during rests.", yt: ["peloton seated climbing tips"] }
+  },
+  {
+    day: "Saturday (Long Cardio & Skill)",
+    A: { eq: "Peloton", text: "Runner's Long Ride: 45-min Peloton Endurance or Music Ride (70–75% max HR)", cues: "Conversational pace. Hydrate with electrolytes before/during.", yt: ["zone 2 endurance cycling tips"] },
+    B: { eq: "Peloton + Shadowbox", text: "Boxer Hybrid: 30-min Peloton Ride + 15-min technical shadowboxing & calf/ankle agility", cues: "Finish with 2–3 minutes of wall runner's lunges while calves are thoroughly warm.", yt: ["boxing agility footwork drill"] },
+    C: { eq: "Outdoor Walk", text: "Active Outdoor: 45-min brisk outdoor incline walk/hike (with arch support inserts)", cues: "Use supportive shoes/insoles to minimize flat-foot fatigue and pronation.", yt: ["incline walking posture glutes"] }
+  },
+  {
+    day: "Sunday (Active Recovery)",
+    A: { eq: "Recovery", text: "Complete Rest: 4× full-body stretches + 8,000 casual steps", cues: "Easy, unhurried movement only. Hit your tennis ball arch roll and top-of-foot stretches.", yt: ["gentle full body recovery stretch"] },
+    B: { eq: "Peloton", text: "Gentle Flush: 20-min light Peloton Recovery Ride + 4× full-body stretches", cues: "Low resistance, high comfort. Just move blood through the legs.", yt: ["peloton recovery ride form"] },
+    C: { eq: "Mobility", text: "Mobility Focus: Extra 15-min tennis ball arch release & hip mobility + 4× stretches", cues: "Hold slow end-range stretches without bouncing.", yt: ["tennis ball plantar fascia arch release"] }
+  }
+];
+
+const STRETCHES = [
+  {
+    zone: "1. Spine & Lower Back",
+    A: "Cat-Cow (8–10 slow reps)",
+    B: "Child's Pose with Side Reach",
+    C: "Seated Spinal Twist (upright)",
+    cues: "Move segment by segment on Cat-Cow. Keep twists gentle and tall—never force a crank in the lower back.",
+    yt: ["cat cow stretch proper form", "childs pose side reach stretch"]
+  },
+  {
+    zone: "2. Hips & Piriformis (Sciatica)",
+    A: "90/90 Hip Switches",
+    B: "Pigeon Pose (hip supported)",
+    C: "Supine Figure-4 Stretch",
+    cues: "Use a cushion/block under the hip in Pigeon so your pelvis stays level. Back off immediately if shooting pain travels down the leg.",
+    yt: ["90 90 hip switches mobility", "pigeon pose sciatica safe modification"]
+  },
+  {
+    zone: "3. Hamstrings & Adductors",
+    A: "Seated V-Stretch Side Glides (lean forward, glide L/R toes)",
+    B: "Seated Straight-Leg Toe Touches (alternate toe-point & pull feet back) + Standing Toe Touches (feet wide & together, weight back in glutes, no ankle pronation)",
+    C: "Straddle Wall Hang (lying on back)",
+    cues: "Your signature sequence: glide slowly in the V-stretch, then shift weight gently back into your heels/glutes on standing folds while preventing ankles from collapsing inward.",
+    yt: ["seated straddle v stretch side glide", "standing hamstring fold weight shift"]
+  },
+  {
+    zone: "4. Calves & Ankles (Soleus & Fascia)",
+    A: "Wall Runner's Lunges — straight knee (gastroc) + bent knee (soleus), 45–60s slow hold",
+    B: "Single-Leg Weighted Calf Drop on step (slow 3s lower)",
+    C: "Knee-to-Wall Ankle Rocks (keep heel glued down)",
+    cues: "Stubborn calf fascia responds to long, calm holds (45–60s) and slow lowers—not bouncing. Keep back foot pointed straight ahead.",
+    yt: ["wall runners lunge calf stretch", "bent knee soleus wall stretch"]
+  },
+  {
+    zone: "5. Feet, Shins & Top-of-Foot",
+    A: "Tennis/Lacrosse Ball Arch Roll (slow pressure)",
+    B: "Kneeling Shin / Top-of-Foot Stretch (untuck toes, sit hips gently back; towel under knees if needed) or Seated Dorsum-of-Foot Press",
+    C: "Standing Toe-Drag Instep Sweep (gentle light drag on rug/mat)",
+    cues: "For top-of-foot tightness, cross one ankle over the opposite thigh and gently press the instep downward—or kneel on a soft mat/towel and ease hips back slowly.",
+    yt: ["top of foot extensor stretch kneeling", "tennis ball arch roll flat feet"]
+  },
+  {
+    zone: "6. Chest, Back & Shoulders",
+    A: "Arm Circles + Thread the Needle",
+    B: "DB Pullover Stretch (light 552 on bench)",
+    C: "Doorway Chest + Cross-Body Pull",
+    cues: "Exhale and soften the upper back on Thread the Needle. Keep ribs tucked during the bench pullover stretch.",
+    yt: ["thread the needle thoracic stretch", "doorway chest stretch form"]
+  },
+  {
+    zone: "7. Neck, Forearms & Hands",
+    A: "Slow Neck Half-Circles + Wrist Rolls",
+    B: "Suitcase DB Neck Tilt (very light 552)",
+    C: "Kneeling Wrist Stretch + Prayer Fingers",
+    cues: "Keep shoulders dropped down away from ears. Never circle the head sharply backward.",
+    yt: ["kneeling wrist flexor stretch", "gentle neck side tilt stretch"]
+  }
+];
+
+let state = {
+  dayType: (new Date().getDay() === 0 || new Date().getDay() === 6) ? 'weekend' : 'weekday',
+  mode: 'A',
+  checks: {},
+  logs: []
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('daily_cockpit_v1');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('daily_cockpit_v1', JSON.stringify(state));
+  } catch (e) {}
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabName).classList.add('active');
+  document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setDayType(dt) {
+  state.dayType = dt;
+  document.getElementById('btnWeekday').classList.toggle('active', dt === 'weekday');
+  document.getElementById('btnWeekend').classList.toggle('active', dt === 'weekend');
+  saveState();
+  renderChecklist();
+}
+
+function setMode(m) {
+  state.mode = m;
+  ['A', 'B', 'C'].forEach(x => {
+    document.getElementById('mode' + x).classList.toggle('active', x === m);
+  });
+  saveState();
+  renderChecklist();
+}
+
+function toggleGuardrails() {
+  const acc = document.getElementById('guardrailsAcc');
+  acc.classList.toggle('open');
+  document.getElementById('guardrailsChevron').textContent = acc.classList.contains('open') ? '▴' : '▾';
+}
+
+function toggleCheck(id) {
+  state.checks[id] = !state.checks[id];
+  saveState();
+  renderChecklist();
+}
+
+function renderChecklist() {
+  const list = SCHEDULES[state.dayType];
+  const container = document.getElementById('checklistContainer');
+  container.innerHTML = '';
+
+  let lastGroup = '';
+  let doneCount = 0;
+
+  list.forEach(item => {
+    if (item.group !== lastGroup) {
+      lastGroup = item.group;
+      const lbl = document.createElement('div');
+      lbl.className = 'section-label';
+      lbl.textContent = item.group;
+      container.appendChild(lbl);
+    }
+
+    const isDone = !!state.checks[item.id];
+    if (isDone) doneCount++;
+
+    const el = document.createElement('div');
+    el.className = 'task-item' + (isDone ? ' done' : '');
+    el.onclick = () => toggleCheck(item.id);
+    const displayText = item.text.replace('{MODE}', state.mode);
+    el.innerHTML = `
+      <div class="checkbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="task-content">
+        <div class="task-time">${item.time}</div>
+        <div class="task-text">${displayText}</div>
+      </div>
+    `;
+    container.appendChild(el);
+  });
+
+  const pct = list.length ? Math.round((doneCount / list.length) * 100) : 0;
+  document.getElementById('progressText').textContent = `${doneCount} / ${list.length} done (${pct}%)`;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function renderWorkouts() {
+  const container = document.getElementById('workoutsContainer');
+  container.innerHTML = '';
+  WORKOUTS.forEach((w, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<h3 class="card-title">${w.day}</h3>`;
+    ['A', 'B', 'C'].forEach(opt => {
+      const data = w[opt];
+      const badgeCls = opt === 'A' ? 'badge-a' : opt === 'B' ? 'badge-b' : 'badge-c';
+      const box = document.createElement('div');
+      box.className = 'opt-box';
+      box.innerHTML = `
+        <div class="opt-header">
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="badge ${badgeCls}">Option ${opt}</span>
+            <span class="badge badge-eq">${data.eq}</span>
+          </div>
+          <button class="btn-guide" onclick="openWorkoutGuide(${idx}, '${opt}')">Guide &amp; Video</button>
+        </div>
+        <p class="opt-text">${data.text}</p>
+      `;
+      card.appendChild(box);
+    });
+    container.appendChild(card);
+  });
+}
+
+function renderStretches() {
+  const container = document.getElementById('stretchContainer');
+  container.innerHTML = '';
+  STRETCHES.forEach((s, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-title">
+        <span>${s.zone}</span>
+        <button class="btn-guide" onclick="openStretchGuide(${idx})">Guide &amp; Video</button>
+      </div>
+      <div class="opt-box">
+        <div class="opt-header"><span class="badge badge-a">Option A (Dynamic / Morning)</span></div>
+        <p class="opt-text" style="margin-bottom:0;">${s.A}</p>
+      </div>
+      <div class="opt-box">
+        <div class="opt-header"><span class="badge badge-b">Option B (Weighted / Deep)</span></div>
+        <p class="opt-text" style="margin-bottom:0;">${s.B}</p>
+      </div>
+      <div class="opt-box">
+        <div class="opt-header"><span class="badge badge-c">Option C (Desk / Floor Reset)</span></div>
+        <p class="opt-text" style="margin-bottom:0;">${s.C}</p>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function ytSearchUrl(q) {
+  return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+}
+
+function openWorkoutGuide(idx, opt) {
+  const w = WORKOUTS[idx];
+  const d = w[opt];
+  document.getElementById('modalTitle').textContent = `${w.day} — Option ${opt}`;
+  const linksHtml = d.yt.map(q =>
+    `<a class="yt-link" href="${ytSearchUrl(q)}" target="_blank" rel="noopener"><span>▶ YouTube: ${q}</span><span>↗</span></a>`
+  ).join('');
+  document.getElementById('modalBody').innerHTML = `
+    <span class="badge badge-eq" style="margin-bottom:8px;">${d.eq}</span>
+    <div class="modal-section-title">Routine</div>
+    <p class="modal-text">${d.text}</p>
+    <div class="modal-section-title">Form &amp; Equipment Cues</div>
+    <p class="modal-text">${d.cues}</p>
+    <div class="modal-section-title">Video Tutorials</div>
+    ${linksHtml}
+  `;
+  document.getElementById('guideModal').classList.add('open');
+}
+
+function openStretchGuide(idx) {
+  const s = STRETCHES[idx];
+  document.getElementById('modalTitle').textContent = s.zone;
+  const linksHtml = s.yt.map(q =>
+    `<a class="yt-link" href="${ytSearchUrl(q)}" target="_blank" rel="noopener"><span>▶ YouTube: ${q}</span><span>↗</span></a>`
+  ).join('');
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-section-title">Form &amp; Progression Cues</div>
+    <p class="modal-text">${s.cues}</p>
+    <div class="modal-section-title">Video Tutorials</div>
+    ${linksHtml}
+  `;
+  document.getElementById('guideModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('guideModal').classList.remove('open');
+}
+
+function closeModalOnBackdrop(e) {
+  if (e.target.id === 'guideModal') closeModal();
+}
+
+function saveLogEntry() {
+  const entry = {
+    id: Date.now(),
+    date: document.getElementById('logDate').value || new Date().toISOString().slice(0, 10),
+    workout: document.getElementById('logWorkout').value,
+    stretches: document.getElementById('logStretches').value,
+    energy: document.getElementById('logEnergy').value,
+    sciatica: document.getElementById('logSciatica').value,
+    calf: document.getElementById('logCalf').value,
+    notes: document.getElementById('logNotes').value.trim()
+  };
+  state.logs.unshift(entry);
+  document.getElementById('logNotes').value = '';
+  saveState();
+  renderLogs();
+}
+
+function deleteLog(id) {
+  state.logs = state.logs.filter(l => l.id !== id);
+  saveState();
+  renderLogs();
+}
+
+function renderLogs() {
+  const container = document.getElementById('logHistory');
+  if (!state.logs.length) {
+    container.innerHTML = `<p style="font-size:13px;color:var(--muted);text-align:center;padding:18px 0;">No entries yet. Log your first 30-second check-in above.</p>`;
+    return;
+  }
+  container.innerHTML = state.logs.map(l => `
+    <div class="log-entry">
+      <div class="log-entry-top">
+        <span>${l.date} — ${l.workout}</span>
+        <button class="btn-del" onclick="deleteLog(${l.id})">Delete</button>
+      </div>
+      <div class="log-metrics">
+        <span>Stretches: ${l.stretches}</span> ·
+        <span>Energy: ${l.energy}/5</span> ·
+        <span>Sciatica: ${l.sciatica}/5</span> ·
+        <span>Calves/Feet: ${l.calf}/5</span>
+      </div>
+      ${l.notes ? `<div class="log-notes">${l.notes}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function exportLogs() {
+  if (!state.logs.length) return alert('No logs to export yet.');
+  const lines = ['Date,Workout,Stretches,Energy,Sciatica,CalfTightness,Notes'];
+  state.logs.forEach(l => {
+    const note = (l.notes || '').replace(/"/g, '""');
+    lines.push(`${l.date},"${l.workout}","${l.stretches}",${l.energy},${l.sciatica},${l.calf},"${note}"`);
+  });
+  const text = lines.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => alert('Logs copied to clipboard as CSV!')).catch(() => prompt('Copy your CSV logs:', text));
+  } else {
+    prompt('Copy your CSV logs:', text);
+  }
+}
+
+document.getElementById('resetChecksBtn').addEventListener('click', () => {
+  if (confirm('Clear all checkboxes for the current day?')) {
+    const list = SCHEDULES[state.dayType];
+    list.forEach(item => { delete state.checks[item.id]; });
+    saveState();
+    renderChecklist();
+  }
+});
+
+// Initialize
+loadState();
+const now = new Date();
+document.getElementById('headerDate').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+document.getElementById('logDate').value = now.toISOString().slice(0, 10);
+setDayType(state.dayType);
+setMode(state.mode);
+renderWorkouts();
+renderStretches();
+renderLogs();
+</script>
+</body>
+</html>
