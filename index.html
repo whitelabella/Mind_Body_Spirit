@@ -94,6 +94,79 @@
     display: block;
   }
 
+  /* Active Plan Selector Banner */
+  .plan-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .plan-bar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .plan-bar-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .plan-kcal-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--green);
+    background: var(--green-soft);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .plan-pills {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .plan-pill {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 9px;
+    padding: 7px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.25;
+    transition: all 0.15s ease;
+  }
+  .plan-pill span {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.85;
+  }
+  .plan-pill.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .plan-summary-strip {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .plan-summary-strip strong {
+    color: var(--accent);
+  }
+
   /* Controls & Segmented toggles */
   .segmented {
     display: grid;
@@ -312,11 +385,17 @@
   .badge-b { background: var(--amber-soft); color: var(--amber); }
   .badge-c { background: var(--purple-soft); color: var(--purple); }
   .badge-eq { background: rgba(139, 148, 158, 0.16); color: var(--muted); font-weight: 600; }
+  .badge-vol { background: var(--green-soft); color: var(--green); font-weight: 700; }
 
   .opt-text {
     font-size: 13px;
     color: var(--text);
     margin: 0 0 8px;
+  }
+  .opt-rx {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin: -4px 0 8px;
   }
   .btn-guide {
     background: transparent;
@@ -381,6 +460,14 @@
     font-weight: 700;
     position: sticky;
     top: 0;
+  }
+  .cal-table th.active-col {
+    background: var(--accent-soft);
+    color: #ffffff;
+    border-bottom: 2px solid var(--accent);
+  }
+  .cal-table td.active-col {
+    background: rgba(88, 166, 255, 0.08);
   }
   .cal-table tr:last-child td {
     border-bottom: none;
@@ -597,6 +684,20 @@
 </header>
 
 <main class="container">
+  <!-- GLOBAL COMMITMENT / CALORIE PLAN ANCHOR -->
+  <div class="plan-bar">
+    <div class="plan-bar-top">
+      <span class="plan-bar-label">Committed Plan (Anchors Workouts &amp; Calories)</span>
+      <span class="plan-kcal-pill" id="activePlanKcal">~2,080 kcal</span>
+    </div>
+    <div class="plan-pills">
+      <button class="plan-pill" data-plan="no_ex" onclick="setPlan('no_ex')">No Exercise<span>~1,565 kcal</span></button>
+      <button class="plan-pill active" data-plan="phase1" onclick="setPlan('phase1')">Phase 1 Cut<span>~2,080 kcal</span></button>
+      <button class="plan-pill" data-plan="phase2" onclick="setPlan('phase2')">Phase 2 Maint<span>~2,580 kcal</span></button>
+      <button class="plan-pill" data-plan="phase3" onclick="setPlan('phase3')">Phase 3 Gain<span>~2,880 kcal</span></button>
+    </div>
+  </div>
+
   <!-- TAB 1: TODAY -->
   <section id="tab-today" class="tab-panel active">
     <div class="segmented" role="tablist">
@@ -630,7 +731,7 @@
           <li><strong>Equipment:</strong> Bowflex SelectTech 552s (5–52.5 lb), bench, Peloton. Avoid dropping/slamming 552s.</li>
           <li><strong>Ankle &amp; Flat-Feet Check:</strong> Keep arches active and ankles from pronating inward on hinges, lunges, and standing folds.</li>
           <li><strong>Sciatica Safety:</strong> Prioritize thorough warm-up (Cat-Cow, Pigeon, 90/90, V-stretch). Stay seated on Peloton if lower back flares.</li>
-          <li><strong>Phase 1 Pacing (Weeks 1–4):</strong> Focus on slow tempo, clean form, and joint tolerance rather than chasing old PRs (155 bench / 180–200 squat).</li>
+          <li><strong>Plan-Anchored Training:</strong> Changing your committed plan above automatically scales workout volume, sets, cardio intensity, and rest intervals to match your calorie intake.</li>
         </ul>
       </div>
     </div>
@@ -640,9 +741,7 @@
 
   <!-- TAB 2: WORKOUTS -->
   <section id="tab-workouts" class="tab-panel">
-    <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">
-      Pick <strong>Option A, B, or C</strong> for the day based on energy and joints. Tap <strong>Guide &amp; Video</strong> for setup cues and YouTube tutorials.
-    </p>
+    <div class="plan-summary-strip" id="workoutPlanSummary"></div>
     <div id="workoutsContainer"></div>
   </section>
 
@@ -657,17 +756,17 @@
   <!-- TAB 4: CALORIES -->
   <section id="tab-calories" class="tab-panel">
     <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">
-      Swipe horizontally on the grid below to compare <strong>Without Exercise</strong> vs. <strong>With Exercise Phases 1–3</strong> (5'9", 170 lb, Male).
+      Your active plan column is highlighted. Swipe horizontally on the grid below to compare all 4 tracks (5'9", 170 lb, Male).
     </p>
     <div class="table-wrap">
       <table class="cal-table" id="calorieTable">
         <thead>
           <tr>
             <th>Category</th>
-            <th>Without Exercise (Lose 20 lbs)</th>
-            <th>With Exercise - Phase 1 (Cut)</th>
-            <th>With Exercise - Phase 2 (Maintenance)</th>
-            <th>With Exercise - Phase 3 (Lean Gain)</th>
+            <th data-col="no_ex">Without Exercise (Lose 20 lbs)</th>
+            <th data-col="phase1">With Exercise - Phase 1 (Cut)</th>
+            <th data-col="phase2">With Exercise - Phase 2 (Maintenance)</th>
+            <th data-col="phase3">With Exercise - Phase 3 (Lean Gain)</th>
           </tr>
         </thead>
         <tbody id="calorieTableBody"></tbody>
@@ -792,26 +891,65 @@
 </div>
 
 <script>
+const PLANS = {
+  no_ex: {
+    id: 'no_ex',
+    label: 'No Exercise',
+    kcal: '~1,565 kcal/day',
+    summary: '<strong>No-Exercise Track (~1,565 kcal/day):</strong> Formal lifting and HIIT are paused to protect recovery on a tight deficit. Focus on light daily walking (6k–8k steps) and your 4× mobility/stretch blocks.',
+    todayWorkoutText: 'No formal workout — Casual 15–20 min walk + light mobility (No-Exercise Track)',
+    volBadge: 'Recovery / Walk Only',
+    rx: 'No heavy lifting • Keep intensity gentle so you stay fresh on ~1,565 kcal.'
+  },
+  phase1: {
+    id: 'phase1',
+    label: 'Phase 1 Cut',
+    kcal: '~2,080 kcal/day',
+    summary: '<strong>Phase 1 Fat-Loss Cut (~2,080 kcal/day):</strong> Muscle-retention volume (<strong>2–3 sets, 1–2 reps in reserve</strong>). Controlled Peloton intervals so you burn fat without spiking fatigue or sciatica.',
+    todayWorkoutText: 'Daily Workout / Cardio — Phase 1 Cut (Mode {MODE})',
+    volBadge: '2–3 Sets • RIR 1–2',
+    rx: '2–3 sets per move • Stop 1–2 reps shy of failure • 60–90s rest • Keep cardio seated if back feels tight.'
+  },
+  phase2: {
+    id: 'phase2',
+    label: 'Phase 2 Maint',
+    kcal: '~2,580 kcal/day',
+    summary: '<strong>Phase 2 Maintenance Bridge (~2,580 kcal/day):</strong> Balanced performance volume (<strong>3 sets, steady progression</strong>) to lock in habits, normalize appetite, and build work capacity before pushing a surplus.',
+    todayWorkoutText: 'Daily Workout / Cardio — Phase 2 Maintenance (Mode {MODE})',
+    volBadge: '3 Sets • Steady Load',
+    rx: '3 full sets per move • Add 1–2 reps or small Bowflex dial jump when form stays crisp • 90s rest.'
+  },
+  phase3: {
+    id: 'phase3',
+    label: 'Phase 3 Gain',
+    kcal: '~2,880 kcal/day',
+    summary: '<strong>Phase 3 Lean Gain (~2,880 kcal/day):</strong> Hypertrophy & strength focus (<strong>3–4 sets, progressive overload</strong>) fueled by your +300 kcal surplus. Keep Peloton focused on aerobic recovery so legs grow.',
+    todayWorkoutText: 'Daily Workout / Cardio — Phase 3 Lean Gain (Mode {MODE})',
+    volBadge: '3–4 Sets • Overload',
+    rx: '3–4 sets per move • Push last set close to technical failure (clean form, no 552 dropping) • 90–120s rest.'
+  }
+};
+
 const SCHEDULES = {
   weekday: [
     { group: "Morning (Before 9:00 AM)", id: "w_m1", time: "7:30–7:40 AM", text: "Stretch #1 (Full-Body Dynamic + Weighted)" },
-    { group: "Morning (Before 9:00 AM)", id: "w_m2", time: "7:40–8:05 AM", text: "Daily Workout / Cardio (See Workouts tab — Mode {MODE})" },
+    { group: "Morning (Before 9:00 AM)", id: "w_m2", time: "7:40–8:05 AM", text: "{WORKOUT_SLOT}" },
     { group: "Morning (Before 9:00 AM)", id: "w_m3", time: "8:05–8:20 AM", text: "Vocal & Drum Warm-Ups" },
     { group: "Morning (Before 9:00 AM)", id: "w_m4", time: "8:20–8:30 AM", text: "Shower & Dress (Mobile coffee order)" },
     { group: "Morning (Before 9:00 AM)", id: "w_m5", time: "8:30–9:00 AM", text: "Coffee Run, Journal & 3-Min Meditation" },
     { group: "Day (9:00 AM – 6:00 PM)", id: "w_d1", time: "9:00 AM–1:00 PM", text: "Full-Time Job (Fasted + Water/Electrolytes)" },
-    { group: "Day (9:00 AM – 6:00 PM)", id: "w_d2", time: "1:00–2:00 PM", text: "Stretch #2 (5m) + Meal 1 (~750 kcal) + 15m Walk" },
+    { group: "Day (9:00 AM – 6:00 PM)", id: "w_d2", time: "1:00–2:00 PM", text: "Stretch #2 (5m) + Meal 1 + 15m Walk" },
     { group: "Day (9:00 AM – 6:00 PM)", id: "w_d3", time: "2:00–5:00 PM", text: "Full-Time Job" },
-    { group: "Day (9:00 AM – 6:00 PM)", id: "w_d4", time: "5:00–6:00 PM", text: "Stretch #3 (5m) + Meal 2 (~800 kcal) + Decompress" },
+    { group: "Day (9:00 AM – 6:00 PM)", id: "w_d4", time: "5:00–6:00 PM", text: "Stretch #3 (5m) + Meal 2 + Decompress" },
     { group: "Night (6:00 PM – 7:30 AM)", id: "w_n1", time: "6:00–7:00 PM", text: "Side Business Block" },
     { group: "Night (6:00 PM – 7:30 AM)", id: "w_n2", time: "7:00–9:30 PM", text: "Music, Art & Content Creation" },
-    { group: "Night (6:00 PM – 7:30 AM)", id: "w_n3", time: "9:30–10:15 PM", text: "Wind-Down + Meal 3 (~500 kcal protein snack)" },
+    { group: "Night (6:00 PM – 7:30 AM)", id: "w_n3", time: "9:30–10:15 PM", text: "Wind-Down + Meal 3 (per active Calorie Plan)" },
     { group: "Night (6:00 PM – 7:30 AM)", id: "w_n4", time: "10:15–10:25 PM", text: "Stretch #4 (10m Bedtime Static Flow)" },
     { group: "Night (6:00 PM – 7:30 AM)", id: "w_n5", time: "10:30 PM–7:30 AM", text: "Sleep (9 hrs)" }
   ],
   weekend: [
     { group: "Morning (Before 9:00 AM)", id: "e_m1", time: "7:30–7:40 AM", text: "Sleep In" },
-    { group: "Morning (Before 9:00 AM)", id: "e_m2", time: "7:40–9:00 AM", text: "Sat: 8:00 Stretch #1 + 8:15 Long Cardio (Mode {MODE}) | Sun: Stretch #1 + Coffee & Journal" },
+    { group: "Morning (Before 9:00 AM)", id: "e_m2", time: "7:40–9:00 AM", text: "Sat: 8:00 Stretch #1 + 8:15 {WORKOUT_SLOT} | Sun: Stretch #1 + Coffee & Journal" },
     { group: "Morning (Before 9:00 AM)", id: "e_m3", time: "9:00–10:00 AM", text: "Sat: Vocal/Drum Practice, Shower, Coffee & Journal | Sun: Optional 30-Min Outdoor Walk" },
     { group: "Day (9:00 AM – 6:00 PM)", id: "e_d1", time: "9:00 AM–1:00 PM", text: "Sat: Side Business / Creative Work | Sun: Weekly Batch Meal Prep" },
     { group: "Day (9:00 AM – 6:00 PM)", id: "e_d2", time: "1:00–2:00 PM", text: "Stretch #2 (5m) + Meal 1" },
@@ -828,42 +966,77 @@ const SCHEDULES = {
 const WORKOUTS = [
   {
     day: "Monday (Push)",
-    A: { eq: "552 + Bench", text: "Dumbbell Aesthetics: 3x Incline DB Press (10) + DB Lateral Raises (15); 3x Seated DB Overhead Press (10) + Overhead DB Tricep Ext (12)", cues: "Set bench to 30–45° incline. Keep wrists stacked and gently tuck elbows ~45° to protect shoulders. With Bowflex 552s, pause 1 sec at bottom and never drop weights.", yt: ["incline dumbbell press form", "seated dumbbell overhead press form"] },
-    B: { eq: "552 + Bodyweight", text: "Boxer Punching Power: 3x Floor DB Press (10) + Push-Ups to near-failure; 3x Arnold Press (10) + Close-Grip DB Press (12)", cues: "Floor press limits range slightly to spare shoulders while building lockout snap. On push-ups, keep ribs tucked and core braced.", yt: ["dumbbell floor press form", "arnold press dumbbell form"] },
-    C: { eq: "552 + Bench", text: "Calisthenics & Light Pump: 3x Incline Push-Ups (15) + Lateral Raise Drop-Set (12+12); 3x Bench Dips (12–15) + Front-to-Side DB Raises (10)", cues: "Keep shoulders depressed on bench dips (no shrugging). Use light Bowflex settings (10–20 lb) for strict lateral raises.", yt: ["incline push up form", "lateral raise drop set dumbbell"] }
+    no_ex: {
+      A: { eq: "Walking", text: "Easy 20-min outdoor walk (flat ground, arch-support shoes) + posture shoulder rolls.", cues: "Keep a conversational pace—just circulate blood and clear your head.", yt: ["posture shoulder rolls desk reset"] },
+      B: { eq: "Light Mobility", text: "10-min morning stretch flow (Cat-Cow + Thread the Needle + Doorway Chest).", cues: "No sweating or heavy loading required on the no-exercise cut.", yt: ["doorway chest stretch form"] },
+      C: { eq: "Rest", text: "Full rest from structured cardio; aim for 6,000+ casual steps across the day.", cues: "Let your calorie deficit do the work today.", yt: ["gentle daily walking habits"] }
+    },
+    A: { eq: "552 + Bench", text: "Dumbbell Aesthetics: Incline DB Press (10) + DB Lateral Raises (15); Seated DB Overhead Press (10) + Overhead DB Tricep Ext (12)", cues: "Set bench to 30–45° incline. Keep wrists stacked and gently tuck elbows ~45° to protect shoulders. With Bowflex 552s, pause 1 sec at bottom and never drop weights.", yt: ["incline dumbbell press form", "seated dumbbell overhead press form"] },
+    B: { eq: "552 + Bodyweight", text: "Boxer Punching Power: Floor DB Press (10) + Push-Ups (clean reps); Arnold Press (10) + Close-Grip DB Press (12)", cues: "Floor press limits range slightly to spare shoulders while building lockout snap. On push-ups, keep ribs tucked and core braced.", yt: ["dumbbell floor press form", "arnold press dumbbell form"] },
+    C: { eq: "552 + Bench", text: "Calisthenics & Light Pump: Incline Push-Ups (15) + Lateral Raise Drop-Set (12+12); Bench Dips (12–15) + Front-to-Side DB Raises (10)", cues: "Keep shoulders depressed on bench dips (no shrugging). Use light Bowflex settings (10–20 lb) for strict lateral raises.", yt: ["incline push up form", "lateral raise drop set dumbbell"] }
   },
   {
     day: "Tuesday (Legs & Agility)",
-    A: { eq: "552 + Bench", text: "Spine-Safe Strength: 3x Bulgarian Split Squats (8–10/leg) + Single-Leg DB Calf Raises (15/leg); 3x Heels-Elevated Goblet Squats (12) + Dead Bugs (10/side)", cues: "Monitor ankle pronation—keep big toe, pinky toe, and heel grounded (tripod foot). Pause 2 full seconds at the bottom of calf raises for fascia adaptation.", yt: ["bulgarian split squat form dumbbell", "heels elevated goblet squat form"] },
-    B: { eq: "552 + Bodyweight", text: "Dancer/Boxer Agility: 3x Reverse DB Lunges (10/leg) + Bent-Knee Seated DB Calf Raises (15); 3x Single-Leg Glute Bridges (12/leg) + 60s Shadowboxing Footwork", cues: "Bent-knee seated calf raises target the tight soleus directly. Rest Bowflex 552s on a folded towel across thighs.", yt: ["reverse dumbbell lunge form", "seated dumbbell calf raise soleus"] },
-    C: { eq: "552 + Bench", text: "Low-Impact Joint Day: 3x Step-Ups onto Bench (10/leg) + Standing Two-Leg Calf Raises (20); 3x Bodyweight Wall Sit (45s) + Bird-Dogs (8/side)", cues: "Drive through the whole front foot on step-ups without letting the knee cave inward. Keep spine neutral on Bird-Dogs.", yt: ["dumbbell step up form", "bird dog exercise sciatica safe"] }
+    no_ex: {
+      A: { eq: "Foot Care", text: "10-min tennis ball arch roll + gentle wall runner's lunges (straight & bent knee).", cues: "Helps flat feet and stubborn calf fascia without taxing recovery.", yt: ["tennis ball plantar fascia arch release", "wall runners lunge calf stretch"] },
+      B: { eq: "Walking", text: "Easy 20-min neighborhood walk after Meal 1.", cues: "Low stress on joints and aids digestion.", yt: ["easy walking posture"] },
+      C: { eq: "Rest", text: "Casual daily steps only + top-of-foot stretch at night.", cues: "Keep it effortless.", yt: ["top of foot extensor stretch kneeling"] }
+    },
+    A: { eq: "552 + Bench", text: "Spine-Safe Strength: Bulgarian Split Squats (8–10/leg) + Single-Leg DB Calf Raises (15/leg); Heels-Elevated Goblet Squats (12) + Dead Bugs (10/side)", cues: "Monitor ankle pronation—keep big toe, pinky toe, and heel grounded (tripod foot). Pause 2 full seconds at the bottom of calf raises for fascia adaptation.", yt: ["bulgarian split squat form dumbbell", "heels elevated goblet squat form"] },
+    B: { eq: "552 + Bodyweight", text: "Dancer/Boxer Agility: Reverse DB Lunges (10/leg) + Bent-Knee Seated DB Calf Raises (15); Single-Leg Glute Bridges (12/leg) + 60s Shadowboxing Footwork", cues: "Bent-knee seated calf raises target the tight soleus directly. Rest Bowflex 552s on a folded towel across thighs.", yt: ["reverse dumbbell lunge form", "seated dumbbell calf raise soleus"] },
+    C: { eq: "552 + Bench", text: "Low-Impact Joint Day: Step-Ups onto Bench (10/leg) + Standing Two-Leg Calf Raises (20); Bodyweight Wall Sit (45s) + Bird-Dogs (8/side)", cues: "Drive through the whole front foot on step-ups without letting the knee cave inward. Keep spine neutral on Bird-Dogs.", yt: ["dumbbell step up form", "bird dog exercise sciatica safe"] }
   },
   {
     day: "Wednesday (Aerobic Cardio)",
+    no_ex: {
+      A: { eq: "Walking", text: "20–25 min easy walk (flat, comfortable pace).", cues: "No Peloton intervals needed on the ~1,565 kcal track.", yt: ["zone 1 recovery walking"] },
+      B: { eq: "Mobility", text: "10-min hip & sciatica decompression flow (90/90 switches + Pigeon + Figure-4).", cues: "Keep breathing slow and calm.", yt: ["90 90 hip switches mobility"] },
+      C: { eq: "Rest", text: "Casual steps + hydration check (plain water + electrolytes).", cues: "Stay consistent with daily calorie anchor.", yt: ["gentle full body recovery stretch"] }
+    },
     A: { eq: "Peloton", text: "Peloton Power Zone: 25-min Power Zone Endurance Ride (Zone 2–3, 80–90 RPM, seated)", cues: "Stay seated to keep lower back & sciatica calm. Focus on even pedal strokes and relaxed shoulders.", yt: ["peloton power zone endurance tips", "proper bike fit knee ankle alignment"] },
     B: { eq: "Peloton", text: "Peloton Low-Impact: 25-min Low-Impact Ride (focus on smooth pedal circles & level heels)", cues: "Avoid mashing heavy resistance out of the saddle. Keep cadence smooth and heel level through the bottom of the stroke.", yt: ["peloton low impact ride form", "cycling pedal stroke technique"] },
     C: { eq: "Peloton + Shadowbox", text: "Boxer Roadwork Sim: 15-min Peloton Ride + 10-min continuous light shadowboxing & footwork", cues: "Stay light on the balls of your feet during shadowboxing—no stiff heel-slamming. Shake out calves between rounds.", yt: ["beginner boxing footwork drills at home", "shadowboxing workout 10 minutes"] }
   },
   {
     day: "Thursday (Pull & Posture)",
-    A: { eq: "552 + Bench", text: "V-Taper & Posture: 3x Chest-Supported Incline DB Rows (12) + Incline Rear Delt Flyes (15); 3x Single-Arm DB Rows (10/arm) + Incline DB Curls (12)", cues: "Chest-supported rows remove lower-back shear for sciatica safety. Pull elbows toward hips, pause at top.", yt: ["chest supported incline dumbbell row", "incline rear delt fly form"] },
-    B: { eq: "552", text: "Boxer Back & Grip: 3x Bent-Over Two-Arm DB Rows (10) + DB Hammer Curls (12); 3x DB Pullovers (12) + DB Farmer's Carry march (45s)", cues: "Brace abs hard on bent-over rows; switch to chest-supported if sciatica feels sensitive. Keep ribs down on DB pullovers.", yt: ["dumbbell pullover form bench", "farmer carry march dumbbell"] },
-    C: { eq: "552 + Bench", text: "Upper Back Decompression: 3x Incline Prone Y-T-W Raises (10) + Alternating DB Curls (12/arm); 3x Band/Towel Pull-Aparts (20) + Wrist Curls (15)", cues: "Use very light weight or bodyweight on Y-T-W raises to wake up lower traps and decompress hunched desk posture.", yt: ["incline prone ytw raises", "towel pull aparts posture"] }
+    no_ex: {
+      A: { eq: "Posture Reset", text: "5-min gentle Towel Pull-Aparts + slow Neck Half-Circles.", cues: "Relieves desk tightness without adding workout fatigue.", yt: ["towel pull aparts posture"] },
+      B: { eq: "Walking", text: "15–20 min casual walk after work.", cues: "Decompress and clear your mind.", yt: ["easy walking posture"] },
+      C: { eq: "Rest", text: "Full rest from structured exercise.", cues: "Hit your 4× daily stretches.", yt: ["gentle full body recovery stretch"] }
+    },
+    A: { eq: "552 + Bench", text: "V-Taper & Posture: Chest-Supported Incline DB Rows (12) + Incline Rear Delt Flyes (15); Single-Arm DB Rows (10/arm) + Incline DB Curls (12)", cues: "Chest-supported rows remove lower-back shear for sciatica safety. Pull elbows toward hips, pause at top.", yt: ["chest supported incline dumbbell row", "incline rear delt fly form"] },
+    B: { eq: "552", text: "Boxer Back & Grip: Bent-Over Two-Arm DB Rows (10) + DB Hammer Curls (12); DB Pullovers (12) + DB Farmer's Carry march (45s)", cues: "Brace abs hard on bent-over rows; switch to chest-supported if sciatica feels sensitive. Keep ribs down on DB pullovers.", yt: ["dumbbell pullover form bench", "farmer carry march dumbbell"] },
+    C: { eq: "552 + Bench", text: "Upper Back Decompression: Incline Prone Y-T-W Raises (10) + Alternating DB Curls (12/arm); Band/Towel Pull-Aparts (20) + Wrist Curls (15)", cues: "Use very light weight or bodyweight on Y-T-W raises to wake up lower traps and decompress hunched desk posture.", yt: ["incline prone ytw raises", "towel pull aparts posture"] }
   },
   {
     day: "Friday (HIIT & Boxer Core)",
+    no_ex: {
+      A: { eq: "Core Gentle", text: "2 rounds gentle Dead Bugs (6/side) + Cat-Cow.", cues: "Focus on core stability for lower back comfort.", yt: ["dead bug exercise proper form"] },
+      B: { eq: "Walking", text: "Easy 20-min outdoor walk.", cues: "Low stress, good sleep booster.", yt: ["easy walking posture"] },
+      C: { eq: "Rest", text: "Rest day — aim for 6,000+ casual steps.", cues: "Keep your calorie budget clean heading into the weekend.", yt: ["gentle full body recovery stretch"] }
+    },
     A: { eq: "Peloton", text: "Peloton Tabata: 20-min Tabata Ride (20s sprint / 10s rest) + 5-min Dead Bugs & Planks", cues: "Keep sprints seated if lower back is tight. Press lower back flat into the floor during Dead Bugs.", yt: ["dead bug exercise proper form", "forearm plank form cue"] },
     B: { eq: "Peloton + Shadowbox", text: "Boxer Rounds: 5 rounds × 3m work / 1m rest (alternate Peloton sprint round + shadowboxing round)", cues: "Exhale sharply on punches. Keep knees soft and arches engaged when pivoting.", yt: ["boxing shadowboxing rounds 3 minutes", "boxing pivot footwork"] },
     C: { eq: "Peloton", text: "HIIT & Hills: 25-min Peloton HIIT & Hills Ride (moderate resistance, stay seated for sciatica)", cues: "Treat climbs as controlled seated strength intervals. Recover breathing completely during rests.", yt: ["peloton seated climbing tips"] }
   },
   {
     day: "Saturday (Long Cardio & Skill)",
-    A: { eq: "Peloton", text: "Runner's Long Ride: 45-min Peloton Endurance or Music Ride (70–75% max HR)", cues: "Conversational pace. Hydrate with electrolytes before/during.", yt: ["zone 2 endurance cycling tips"] },
+    no_ex: {
+      A: { eq: "Outdoor Walk", text: "30–40 min easy outdoor walk (arch-support shoes).", cues: "Great weekend movement without spiking hunger.", yt: ["easy walking posture"] },
+      B: { eq: "Mobility", text: "15-min deep stretch session (V-stretch + toe touches + calf wall lunges).", cues: "Slow, unhurried holds.", yt: ["seated straddle v stretch side glide"] },
+      C: { eq: "Rest", text: "Full rest & meal prep.", cues: "Stay hydrated with plain water + Gesaffelstein.", yt: ["gentle full body recovery stretch"] }
+    },
+    A: { eq: "Peloton", text: "Runner's Long Ride: Peloton Endurance or Music Ride (Phase 1: 30m | Phase 2–3: 45m, 70–75% max HR)", cues: "Conversational pace. Hydrate with electrolytes before/during.", yt: ["zone 2 endurance cycling tips"] },
     B: { eq: "Peloton + Shadowbox", text: "Boxer Hybrid: 30-min Peloton Ride + 15-min technical shadowboxing & calf/ankle agility", cues: "Finish with 2–3 minutes of wall runner's lunges while calves are thoroughly warm.", yt: ["boxing agility footwork drill"] },
     C: { eq: "Outdoor Walk", text: "Active Outdoor: 45-min brisk outdoor incline walk/hike (with arch support inserts)", cues: "Use supportive shoes/insoles to minimize flat-foot fatigue and pronation.", yt: ["incline walking posture glutes"] }
   },
   {
     day: "Sunday (Active Recovery)",
+    no_ex: {
+      A: { eq: "Recovery", text: "Complete Rest + 4× full-body stretches + casual steps.", cues: "Zero pressure day.", yt: ["gentle full body recovery stretch"] },
+      B: { eq: "Foot Care", text: "Extra 10-min tennis ball arch release + top-of-foot stretch.", cues: "Keep fascia calm for Monday.", yt: ["tennis ball plantar fascia arch release"] },
+      C: { eq: "Rest", text: "Weekly meal prep & reset.", cues: "Set up your sourdough/protein/coffee plan for the week.", yt: ["gentle full body recovery stretch"] }
+    },
     A: { eq: "Recovery", text: "Complete Rest: 4× full-body stretches + 8,000 casual steps", cues: "Easy, unhurried movement only. Hit your tennis ball arch roll and top-of-foot stretches.", yt: ["gentle full body recovery stretch"] },
     B: { eq: "Peloton", text: "Gentle Flush: 20-min light Peloton Recovery Ride + 4× full-body stretches", cues: "Low resistance, high comfort. Just move blood through the legs.", yt: ["peloton recovery ride form"] },
     C: { eq: "Mobility", text: "Mobility Focus: Extra 15-min tennis ball arch release & hip mobility + 4× stretches", cues: "Hold slow end-range stretches without bouncing.", yt: ["tennis ball plantar fascia arch release"] }
@@ -943,6 +1116,7 @@ const CALORIE_ROWS = [
 ];
 
 let state = {
+  plan: 'phase1',
   dayType: (new Date().getDay() === 0 || new Date().getDay() === 6) ? 'weekend' : 'weekday',
   mode: 'A',
   checks: {},
@@ -955,6 +1129,7 @@ function loadState() {
     if (saved) {
       const parsed = JSON.parse(saved);
       state = { ...state, ...parsed };
+      if (!PLANS[state.plan]) state.plan = 'phase1';
     }
   } catch (e) {}
 }
@@ -963,6 +1138,24 @@ function saveState() {
   try {
     localStorage.setItem('daily_cockpit_v1', JSON.stringify(state));
   } catch (e) {}
+}
+
+function setPlan(planKey) {
+  if (!PLANS[planKey]) return;
+  state.plan = planKey;
+  saveState();
+  renderPlanBanner();
+  renderChecklist();
+  renderWorkouts();
+  renderCalorieTable();
+}
+
+function renderPlanBanner() {
+  const p = PLANS[state.plan];
+  document.getElementById('activePlanKcal').textContent = p.kcal;
+  document.querySelectorAll('.plan-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.plan === state.plan);
+  });
 }
 
 function switchTab(tabName) {
@@ -1006,6 +1199,7 @@ function renderChecklist() {
   const list = SCHEDULES[state.dayType];
   const container = document.getElementById('checklistContainer');
   container.innerHTML = '';
+  const planObj = PLANS[state.plan];
 
   let lastGroup = '';
   let doneCount = 0;
@@ -1025,7 +1219,8 @@ function renderChecklist() {
     const el = document.createElement('div');
     el.className = 'task-item' + (isDone ? ' done' : '');
     el.onclick = () => toggleCheck(item.id);
-    const displayText = item.text.replace('{MODE}', state.mode);
+    const workoutText = planObj.todayWorkoutText.replace('{MODE}', state.mode);
+    const displayText = item.text.replace('{WORKOUT_SLOT}', workoutText).replace('{MODE}', state.mode);
     el.innerHTML = `
       <div class="checkbox">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1043,27 +1238,38 @@ function renderChecklist() {
   document.getElementById('progressFill').style.width = pct + '%';
 }
 
+function getWorkoutSet(w, opt) {
+  if (state.plan === 'no_ex' && w.no_ex && w.no_ex[opt]) {
+    return w.no_ex[opt];
+  }
+  return w[opt];
+}
+
 function renderWorkouts() {
+  const planObj = PLANS[state.plan];
+  document.getElementById('workoutPlanSummary').innerHTML = planObj.summary;
+
   const container = document.getElementById('workoutsContainer');
   container.innerHTML = '';
   WORKOUTS.forEach((w, idx) => {
     const card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = `<h3 class="card-title">${w.day}</h3>`;
+    card.innerHTML = `<h3 class="card-title"><span>${w.day}</span><span class="badge badge-vol">${planObj.volBadge}</span></h3>`;
     ['A', 'B', 'C'].forEach(opt => {
-      const data = w[opt];
+      const data = getWorkoutSet(w, opt);
       const badgeCls = opt === 'A' ? 'badge-a' : opt === 'B' ? 'badge-b' : 'badge-c';
       const box = document.createElement('div');
       box.className = 'opt-box';
       box.innerHTML = `
         <div class="opt-header">
-          <div style="display:flex;gap:6px;align-items:center;">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="badge ${badgeCls}">Option ${opt}</span>
             <span class="badge badge-eq">${data.eq}</span>
           </div>
           <button class="btn-guide" onclick="openWorkoutGuide(${idx}, '${opt}')">Guide &amp; Video</button>
         </div>
         <p class="opt-text">${data.text}</p>
+        <p class="opt-rx">${planObj.rx}</p>
       `;
       card.appendChild(box);
     });
@@ -1100,9 +1306,17 @@ function renderStretches() {
 }
 
 function renderCalorieTable() {
+  const colOrder = ['no_ex', 'phase1', 'phase2', 'phase3'];
+  document.querySelectorAll('#calorieTable thead th[data-col]').forEach(th => {
+    th.classList.toggle('active-col', th.dataset.col === state.plan);
+  });
   const tbody = document.getElementById('calorieTableBody');
   tbody.innerHTML = CALORIE_ROWS.map(row =>
-    `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`
+    `<tr>${row.map((cell, i) => {
+      if (i === 0) return `<td>${cell}</td>`;
+      const isAct = colOrder[i - 1] === state.plan ? ' class="active-col"' : '';
+      return `<td${isAct}>${cell}</td>`;
+    }).join('')}</tr>`
   ).join('');
 }
 
@@ -1112,15 +1326,21 @@ function ytSearchUrl(q) {
 
 function openWorkoutGuide(idx, opt) {
   const w = WORKOUTS[idx];
-  const d = w[opt];
+  const d = getWorkoutSet(w, opt);
+  const planObj = PLANS[state.plan];
   document.getElementById('modalTitle').textContent = `${w.day} — Option ${opt}`;
   const linksHtml = d.yt.map(q =>
     `<a class="yt-link" href="${ytSearchUrl(q)}" target="_blank" rel="noopener"><span>▶ YouTube: ${q}</span><span>↗</span></a>`
   ).join('');
   document.getElementById('modalBody').innerHTML = `
-    <span class="badge badge-eq" style="margin-bottom:8px;">${d.eq}</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+      <span class="badge badge-eq">${d.eq}</span>
+      <span class="badge badge-vol">${planObj.label} • ${planObj.volBadge}</span>
+    </div>
     <div class="modal-section-title">Routine</div>
     <p class="modal-text">${d.text}</p>
+    <div class="modal-section-title">Plan Volume &amp; Pacing</div>
+    <p class="modal-text">${planObj.rx}</p>
     <div class="modal-section-title">Form &amp; Equipment Cues</div>
     <p class="modal-text">${d.cues}</p>
     <div class="modal-section-title">Video Tutorials</div>
@@ -1156,6 +1376,7 @@ function saveLogEntry() {
   const entry = {
     id: Date.now(),
     date: document.getElementById('logDate').value || new Date().toISOString().slice(0, 10),
+    plan: PLANS[state.plan].label,
     workout: document.getElementById('logWorkout').value,
     stretches: document.getElementById('logStretches').value,
     energy: document.getElementById('logEnergy').value,
@@ -1184,7 +1405,7 @@ function renderLogs() {
   container.innerHTML = state.logs.map(l => `
     <div class="log-entry">
       <div class="log-entry-top">
-        <span>${l.date} — ${l.workout}</span>
+        <span>${l.date} — ${l.workout}${l.plan ? ` (${l.plan})` : ''}</span>
         <button class="btn-del" onclick="deleteLog(${l.id})">Delete</button>
       </div>
       <div class="log-metrics">
@@ -1200,10 +1421,10 @@ function renderLogs() {
 
 function exportLogs() {
   if (!state.logs.length) return alert('No logs to export yet.');
-  const lines = ['Date,Workout,Stretches,Energy,Sciatica,CalfTightness,Notes'];
+  const lines = ['Date,Plan,Workout,Stretches,Energy,Sciatica,CalfTightness,Notes'];
   state.logs.forEach(l => {
     const note = (l.notes || '').replace(/"/g, '""');
-    lines.push(`${l.date},"${l.workout}","${l.stretches}",${l.energy},${l.sciatica},${l.calf},"${note}"`);
+    lines.push(`${l.date},"${l.plan || ''}","${l.workout}","${l.stretches}",${l.energy},${l.sciatica},${l.calf},"${note}"`);
   });
   const text = lines.join('\n');
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1227,6 +1448,7 @@ loadState();
 const now = new Date();
 document.getElementById('headerDate').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
 document.getElementById('logDate').value = now.toISOString().slice(0, 10);
+renderPlanBanner();
 setDayType(state.dayType);
 setMode(state.mode);
 renderWorkouts();
