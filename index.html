@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Daily Cockpit" />
+<meta name="apple-mobile-web-app-title" content="Mind, Body, Spirit" />
 <meta name="theme-color" content="#0d1117" />
-<title>Daily Cockpit — Health, Fitness & Creative Routine</title>
+<title>Mind, Body, Spirit — Health, Fitness & Creative Routine</title>
 <style>
   :root {
     --bg: #0d1117;
@@ -354,6 +354,54 @@
     cursor: pointer;
   }
 
+  /* Responsive Calorie Table */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .cal-table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    text-align: left;
+  }
+  .cal-table th, .cal-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .cal-table th {
+    background: var(--card-2);
+    color: var(--accent);
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+  }
+  .cal-table tr:last-child td {
+    border-bottom: none;
+  }
+  .cal-table td:first-child {
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    background: rgba(22, 27, 34, 0.95);
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    border-right: 1px solid var(--border);
+  }
+  .cal-table th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    border-right: 1px solid var(--border);
+  }
+
   /* Form Elements (Log Tab) */
   .field {
     margin-bottom: 12px;
@@ -444,14 +492,14 @@
     align-items: center;
     justify-content: center;
     gap: 3px;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
     height: 100%;
     cursor: pointer;
   }
   .nav-btn svg {
-    width: 22px;
-    height: 22px;
+    width: 21px;
+    height: 21px;
   }
   .nav-btn.active {
     color: var(--accent);
@@ -541,7 +589,7 @@
 <header class="app-header">
   <div class="header-row">
     <div>
-      <h1 class="app-title">Daily Cockpit</h1>
+      <h1 class="app-title">Mind, Body, Spirit</h1>
       <p class="app-subtitle" id="headerDate">Loading…</p>
     </div>
     <button class="btn-secondary" id="resetChecksBtn" title="Reset today's checkboxes">Reset Day</button>
@@ -606,7 +654,28 @@
     <div id="stretchContainer"></div>
   </section>
 
-  <!-- TAB 4: LOG -->
+  <!-- TAB 4: CALORIES -->
+  <section id="tab-calories" class="tab-panel">
+    <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">
+      Swipe horizontally on the grid below to compare <strong>Without Exercise</strong> vs. <strong>With Exercise Phases 1–3</strong> (5'9", 170 lb, Male).
+    </p>
+    <div class="table-wrap">
+      <table class="cal-table" id="calorieTable">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Without Exercise (Lose 20 lbs)</th>
+            <th>With Exercise - Phase 1 (Cut)</th>
+            <th>With Exercise - Phase 2 (Maintenance)</th>
+            <th>With Exercise - Phase 3 (Lean Gain)</th>
+          </tr>
+        </thead>
+        <tbody id="calorieTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 5: LOG -->
   <section id="tab-log" class="tab-panel">
     <div class="card">
       <h2 class="card-title">30-Second Micro-Log</h2>
@@ -673,8 +742,8 @@
         </div>
       </div>
       <div class="field">
-        <label for="logNotes">Notes (Sleep, Protein, Ankle/Form Cues)</label>
-        <textarea id="logNotes" rows="2" placeholder="e.g., 552 incline press felt smooth; calves responded well to slow wall lunge pauses."></textarea>
+        <label for="logNotes">Notes (Lattes, Late-Night Add-On, Protein, Ankle/Form Cues)</label>
+        <textarea id="logNotes" rows="2" placeholder="e.g., 2 lattes, no Cane's, 552 incline press felt smooth."></textarea>
       </div>
       <button class="btn-primary" onclick="saveLogEntry()">Save Daily Entry</button>
     </div>
@@ -700,6 +769,10 @@
   <button class="nav-btn" data-tab="stretch" onclick="switchTab('stretch')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v7l-4 5"/><path d="M12 14l4 5"/><path d="M6 11l6-2 6 2"/></svg>
     <span>Stretch</span>
+  </button>
+  <button class="nav-btn" data-tab="calories" onclick="switchTab('calories')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></svg>
+    <span>Calories</span>
   </button>
   <button class="nav-btn" data-tab="log" onclick="switchTab('log')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -854,6 +927,19 @@ const STRETCHES = [
     cues: "Keep shoulders dropped down away from ears. Never circle the head sharply backward.",
     yt: ["kneeling wrist flexor stretch", "gentle neck side tilt stretch"]
   }
+];
+
+const CALORIE_ROWS = [
+  ["Daily Calorie Target", "~1,565 kcal / day (fixed -500 kcal deficit from ~2,065 sedentary TDEE)", "~2,080 kcal / day (Weeks 1–20; -500 kcal deficit from ~2,580 active TDEE)", "~2,580 kcal / day (2–4 week bridge to stabilize appetite & recovery)", "~2,880 kcal / day (+300 kcal surplus for ongoing lean muscle cycles)"],
+  ["Expected Pace", "~1 lb/week → ~20 weeks (140 days)", "~1 lb/week fat loss (preserves strength with lifting)", "Weight stable; training output & recovery normalize", "~0.25–0.5 lb/week lean tissue (~40–80+ wks for 20 lbs muscle)"],
+  ["Protein Target", "125–170 g / day (protects lean mass while cutting)", "130–170 g / day (distributed across 2–3 eating windows)", "130–170 g / day (distributed across 2–3 eating windows)", "130–170 g / day (distributed across 2–3 eating windows)"],
+  ["Coffee (9–10 AM)", "Cap at 1 latte max (6–8 oz Califia Oat Barista or split w/ unsweetened almond; ~100–130 kcal)", "1–2 lattes max (measure/cap oat milk; skip extra syrups)", "2–3 lattes fit comfortably (watch added syrups)", "2–3 lattes fit comfortably"],
+  ["Snack (10 AM–2 PM)", "Sourdough harvest + 1 tbsp butter (~250–300 kcal) w/ side protein, OR avocado toast (~450 kcal). Save bagel/pastry for flex days.", "Sourdough + avocado toast & goat cheese (~450–650 kcal) or sourdough + light butter (~250–300 kcal)", "Avocado toast, sourdough + butter, or bagel + egg + goat cheese (~450–750 kcal)", "Bagel + egg + goat cheese + olive oil/aioli (~550–750 kcal) fits easily; add protein side if having bread & butter"],
+  ["10% Pastry Rule", "Counts as snack + requires skipping smoothie or Cane's that day", "Flex swap only; avoid pairing pastry day with 11 PM Cane's", "Fits easily as an occasional swap", "Fits easily as a flex snack"],
+  ["Erewhon Dinner (6 PM)", "Steak/chicken/tuna + dark greens + 1 smaller carb base (rice or potato). Skip Raw Farms smoothie most days.", "Full protein + dark greens + 1 carb base + Raw Farms smoothie (~350–450 kcal light add-ins)", "Full protein + dark greens + 1 carb base + Raw Farms smoothie (~450–550 kcal)", "Full meal + Raw Farms smoothie (~500–600 kcal)"],
+  ["Raising Cane's (11 PM)", "Off-menu on cut days (unless swapped for ~600+ kcal earlier), or 2 fingers + zero-sugar drink (no lemonade)", "Occasional only — drop the lemonade & cap sauce", "Occasional; fits better without large lemonade", "2–3 fingers + toast fits easily as a surplus meal (watch sugar/lemonade)"],
+  ["Hydration", "Sparkling water (Gesaffelstein) + add 1 full glass of plain water with first coffee", "Sparkling water + plain water/electrolytes before morning 552s/Peloton session", "Sparkling water + plain water/electrolytes around workouts", "Sparkling water + plain water/electrolytes around workouts"],
+  ["Main Trade-off", "Tightest food budget; risk of losing both muscle and fat with zero lifting", "More food flexibility than no-exercise cut while protecting muscle", "Resets hunger hormones and gym energy before pushing weight up", "Easiest fit for Erewhon + Raw Farms + bagel/Cane's lineup; monitor fat gain"]
 ];
 
 let state = {
@@ -1013,6 +1099,13 @@ function renderStretches() {
   });
 }
 
+function renderCalorieTable() {
+  const tbody = document.getElementById('calorieTableBody');
+  tbody.innerHTML = CALORIE_ROWS.map(row =>
+    `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`
+  ).join('');
+}
+
 function ytSearchUrl(q) {
   return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
 }
@@ -1138,6 +1231,7 @@ setDayType(state.dayType);
 setMode(state.mode);
 renderWorkouts();
 renderStretches();
+renderCalorieTable();
 renderLogs();
 </script>
 </body>
